@@ -818,6 +818,8 @@ const CASES=[
    look:{shirt:"#8a5a5a",pants:"#35353d",marks:[["bruise","torso"]],eyes:"closed"},
    why:"檢傷最困難的是壓力。即使家屬在旁邊哭喊，打開呼吸道後仍無呼吸，還是要分為黑色，繼續去救下一位。"}
 ].map((c,i)=>Object.assign({breath:16,pulse:true,refill:1,obey:true,airway:0},c,{
+  /* 沒有呼吸的傷患在呼吸那一步就分類（紅或黑），意識不需評估，不要預設成「能聽從指令」 */
+  obey:c.breath===0?null:(c.obey===undefined?true:c.obey),
   look:Object.assign({skin:i%4},c.look)
 }));
 
@@ -1340,7 +1342,7 @@ const TUT=[
   {tip:"檢查都正常",steps:["walk","breath","pulse","mind"],
    c:{who:"練習 4",walk:false,walkLine:"我的腿…站不起來。",breath:20,look:{skin:3,shirt:"#6b8e4e",pants:"#4a3f35",marks:[["deform","legT"]]}}}
 ];
-TUT.forEach(x=>x.c=Object.assign({},TUT_BASE,x.c));
+TUT.forEach(x=>{x.c=Object.assign({},TUT_BASE,x.c);if(x.c.breath===0)x.c.obey=null});
 const TUT_DIR={red:[1,0,"0deg"],green:[-1,0,"180deg"],yellow:[0,-1,"-90deg"],black:[0,1,"90deg"]};
 let tutMem=false; /* localStorage 不能用時（無痕模式等），至少這次開啟期間記得 */
 function tutSeen(){try{return tutMem||localStorage.getItem("triageTut")==="1"}catch(_){return tutMem}}
