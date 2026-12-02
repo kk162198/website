@@ -157,6 +157,11 @@ begin
     update public.triage_batch set name = n where id = p_id;
   elsif p_action = 'delete' then
     delete from public.triage_batch where id = p_id;
+  elsif p_action = 'winners' then                       -- 頒完獎之後才放逐某人：更新那一場的得獎名單
+    if p_winners is not null and (jsonb_typeof(p_winners) <> 'array' or jsonb_array_length(p_winners) > 20) then
+      raise exception 'bad_winners';
+    end if;
+    update public.triage_batch set winners = p_winners where id = p_id;
   else
     raise exception 'bad_action';
   end if;
@@ -165,6 +170,55 @@ end;
 $$;
 revoke all on function public.triage_batch_do(text, text, bigint, text, jsonb) from public;
 grant execute on function public.triage_batch_do(text, text, bigint, text, jsonb) to anon, authenticated;
+
+-- 6. 放逐名單：用好幾個暱稱洗排名的人，由 stats.html 放逐（需要頒獎密碼）。
+--    有手機憑證（claim）就整支手機放逐：那支手機送出的每個暱稱都不列入排名；舊成績沒有憑證時只放逐那個暱稱。
+--    成績本身不刪，解除放逐就恢復。
+create table if not exists public.triage_ban (
+  id         bigint generated always as identity primary key,
+  name       text        not null check (char_length(name) between 1 and 60),  -- 顯示用：被放逐時用過的暱稱
+  claim      text        check (claim is null or claim ~ '^[0-9a-f]{64}$'),
+  created_at timestamptz not null default now()
+);
+alter table public.triage_ban enable row level security;
+drop policy if exists "triage_ban_read" on public.triage_ban;
+create policy "triage_ban_read" on public.triage_ban for select to anon, authenticated using (true);
+revoke all on public.triage_ban from anon, authenticated;
+grant select on public.triage_ban to anon, authenticated;   -- 只能讀；放逐／解除要走下面的函式
+
+-- 6a. p_action = 'ban'（p_items：[{name, claim}]，一次最多 20 筆）／'unban'（p_id）
+create or replace function public.triage_ban_do(p_pass text, p_action text, p_items jsonb default null, p_id bigint default null)
+returns json language plpgsql security definer set search_path = public as $$
+declare
+  it jsonb; n text; c text;
+begin
+  perform public.triage_pass_check(p_pass);
+  if p_action = 'ban' then
+    if coalesce(jsonb_typeof(p_items), '') <> 'array' or jsonb_array_length(p_items) not between 1 and 20 then
+      raise exception 'bad_items';
+    end if;
+    for it in select value from jsonb_array_elements(p_items) loop
+      n := left(btrim(coalesce(it->>'name', '')), 60);
+      c := nullif(it->>'claim', '');
+      if n = '' then raise exception 'bad_name'; end if;
+      if c is not null then
+        if not exists (select 1 from public.triage_ban where claim = c) then
+          insert into public.triage_ban (name, claim) values (n, c);
+        end if;
+      elsif not exists (select 1 from public.triage_ban where claim is null and name = n) then
+        insert into public.triage_ban (name) values (n);
+      end if;
+    end loop;
+  elsif p_action = 'unban' then
+    delete from public.triage_ban where id = p_id;
+  else
+    raise exception 'bad_action';
+  end if;
+  return json_build_object('ok', true);
+end;
+$$;
+revoke all on function public.triage_ban_do(text, text, jsonb, bigint) from public;
+grant execute on function public.triage_ban_do(text, text, jsonb, bigint) to anon, authenticated;
 
 -- 讓 API 立刻認得新欄位與新函式
 notify pgrst, 'reload schema';

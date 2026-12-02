@@ -1201,7 +1201,8 @@ function lbFetch(path,opt){
     .then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r});
 }
 function lbNote(el,txt){el.textContent="";const d=document.createElement("div");d.className="empty";d.textContent=txt;el.appendChild(d)}
-/* 完美救護員：這一場最先「10 位全部答對」的 LB_TOP 位（同一個暱稱只算最早的那一次），依達成時間排序。
+/* 完美救護員：這一場最先「10 位全部答對」的 LB_TOP 位（同一個暱稱、或同一支手機只算最早的那一次），依達成時間排序。
+   在 stats.html 被放逐的人（triage_ban）不列入。
    刻意不顯示分數排名——前 10 名留到報告時在 stats.html 頒獎揭曉。 */
 async function lbLoad(el){
   lbNote(el,"讀取中…");
@@ -1210,9 +1211,18 @@ async function lbLoad(el){
     let since="";
     try{const b=await(await lbFetch("triage_batch?select=ended_at&order=ended_at.desc&limit=1")).json();
       if(b.length)since="&created_at=gt."+encodeURIComponent(b[0].ended_at)}catch(_){}
-    const all=await(await lbFetch("triage_scores?select=name,created_at&correct=eq."+LB_FULL+since+"&order=created_at.asc&limit=500")).json();
-    const seen=new Set(),rows=[];
-    for(const r of all){if(seen.has(r.name))continue;seen.add(r.name);rows.push(r);if(rows.length>=LB_TOP)break}
+    const q=c=>"triage_scores?select=name,created_at"+(c?",claim":"")+"&correct=eq."+LB_FULL+since+"&order=created_at.asc&limit=500";
+    const [all,bans]=await Promise.all([
+      lbFetch(q(true)).catch(()=>lbFetch(q(false))).then(r=>r.json()),
+      lbFetch("triage_ban?select=name,claim").then(r=>r.json()).catch(()=>[])]);
+    const banC=new Set(),banN=new Set();bans.forEach(b=>b.claim?banC.add(b.claim):banN.add(b.name));
+    const hit=r=>r.claim?banC.has(r.claim):banN.has(r.name);
+    const outN=new Set(all.filter(hit).map(r=>r.name));
+    const seen=new Set(),seenC=new Set(),rows=[];
+    for(const r of all){
+      if(hit(r)||outN.has(r.name)||seen.has(r.name)||(r.claim&&seenC.has(r.claim)))continue;
+      seen.add(r.name);if(r.claim)seenC.add(r.claim);rows.push(r);if(rows.length>=LB_TOP)break;
+    }
     if(!rows.length){lbNote(el,"還沒有人全部答對，快來當第一位完美救護員！");return}
     el.textContent="";
     rows.forEach((r,i)=>{

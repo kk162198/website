@@ -104,6 +104,10 @@ h1{margin:0;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;line-height:1.15;le
 @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.7)}}
 .got{margin-top:10px;width:100%;background:transparent;border:2px solid var(--tag);color:var(--ink);border-radius:10px;font-size:.85rem;font-weight:700;min-height:44px;padding:0 6px}
 .got[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.ban{margin-top:4px;width:100%;background:transparent;border:none;color:var(--muted);font-size:.8rem;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+.ban:hover{color:#ffb4ae}
+.cer-msg{color:#ffb4ae!important;min-height:0}
+.cer-msg:empty{display:none}
 .sync{display:inline-block;vertical-align:middle;margin-left:10px;font-size:.8rem;font-weight:700;letter-spacing:0;border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.12);color:var(--muted)}
 .sync:empty{display:none}.sync.ok{background:var(--green);color:#fff}.sync.err{background:var(--red);color:#fff}
 .cer-bot{text-align:center;padding-top:8px}
@@ -143,6 +147,24 @@ h1{margin:0;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;line-height:1.15;le
 .mini[disabled]{opacity:.4;cursor:default}
 .arch{margin:14px auto 0!important;color:var(--ink)!important}
 .arch .mini{min-height:34px;margin-left:8px;font-size:.8rem}
+/* 檢查排名・放逐 */
+.mod summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.mod summary::-webkit-details-marker{display:none}
+.mod summary h2::before{content:"▸";display:inline-block;width:1.1em;transition:transform .15s}
+.mod[open] summary h2::before{transform:rotate(90deg)}
+.mod summary .sub{margin:0}
+.mod-body{margin-top:14px}
+.mod-body h3{margin:18px 0 8px;font-size:1rem}
+.mod-body p{margin:0 0 10px;color:var(--muted);font-size:.9rem;line-height:1.7}
+.mrs{display:grid;gap:6px}
+.mr{display:flex;align-items:center;gap:12px;background:var(--field);border-radius:8px;padding:6px 8px 6px 12px;min-width:0}
+.mr>b{font-family:var(--num);font-size:1.3rem;min-width:1.6em;color:var(--yellow)}
+.mr .n{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.mr .n small{display:block;font-weight:500;font-size:.8rem;color:#ffd27a}
+.mr .s{font-family:var(--num);font-weight:800;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.mr .t{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.mr .mini{min-height:36px;font-size:.85rem}
+.mr.out{opacity:.75}
 /* 對話框 */
 .dlg{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:20px}
 .dlg.show{display:flex}
@@ -165,6 +187,8 @@ h1{margin:0;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;line-height:1.15;le
   .slot .who{flex:1;width:auto;min-height:56px;align-items:flex-start;justify-content:center;padding:0}
   .slot .medal{display:none}.slot .q{font-size:2rem}
   .got{margin:0;width:auto;padding:0 14px}
+  .ban{margin:0;width:auto}
+  .mr .t{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -211,6 +235,11 @@ h1{margin:0;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;line-height:1.15;le
     <div class="wins" id="wins"></div>
   </div>
 
+  <details class="card wide mod" id="modCard">
+    <summary><h2>🛡️ 檢查排名・放逐</h2><span class="sub">主持人用：打開會看到目前場次的名次，投影時請先收起來</span></summary>
+    <div class="mod-body" id="modBody"></div>
+  </details>
+
   <div class="card wide" id="cmpCard" hidden>
     <h2>各場次比較</h2>
     <p class="sub">每頒完一次獎，那一場的成績就會自動封存成一列，下一場從零開始。</p>
@@ -233,6 +262,7 @@ h1{margin:0;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;line-height:1.15;le
   <div class="stage" id="stage"></div>
   <div class="cer-bot">
     <button class="cta" id="cerNext">揭曉</button>
+    <p class="cer-msg" id="cerMsg" role="status"></p>
     <p class="arch" id="arch" hidden><span id="archTxt"></span> <button class="mini" id="archUndo">取消封存</button></p>
     <p id="cerHint">揭曉後，得獎的同學請拿出<b>玩遊戲的那支手機</b>，打開遊戲首頁，點「完美救護員」名單下方的「<b>🎁 領獎</b>」，得獎畫面會自動出現，拿給我看就能領禮物。</p>
   </div>
@@ -278,7 +308,7 @@ function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=
    all：全部成績（依 id 遞增，每次只抓比上次新的）。batches：已封存的場次（依結束時間遞增）。
    場次不另外存在成績上，而是用時間切：第 k 場＝上一場結束之後、到這一場 ended_at 為止送出的成績；
    最後一場結束之後的都算「目前場次」。所以刪掉一個場次，它的成績就自動併入下一場。 */
-let all=[],lastId=0,batches=[],hasClaim=true,hasBatch=true,sel="cur";
+let all=[],lastId=0,batches=[],hasClaim=true,hasBatch=true,sel="cur",bans=[],hasBan=true;
 async function fetchScores(){
   for(let i=0;i<50;i++){
     let rows;
@@ -297,6 +327,12 @@ async function fetchBatches(){
     b.forEach(x=>{x.t=Date.parse(x.ended_at)});batches=b;
   }catch(e){if(e.status===404){hasBatch=false;batches=[]}else throw e}
 }
+/* 放逐名單（資料庫還沒有 triage_ban，也就是尚未重跑 supabase-setup.sql 時 hasBan=false，放逐功能不顯示） */
+async function fetchBans(){
+  if(!hasBan)return;
+  try{bans=await api("triage_ban?select=id,name,claim,created_at&order=id.asc")}
+  catch(e){if(e.status===404){hasBan=false;bans=[]}else throw e}
+}
 function rowsFor(s){
   if(s==="all")return all;
   const i=s==="cur"?batches.length:batches.findIndex(b=>b.id===s);
@@ -309,12 +345,31 @@ function summary(rows){
   return{n:n,people:new Set(rows.map(r=>r.name)).size,avg:rows.reduce((s,r)=>s+r.score,0)/n,
     max:Math.max(...rows.map(r=>r.score)),acc:rows.reduce((s,r)=>s+r.correct,0)/(n*QN),full:rows.filter(r=>r.correct===QN).length/n};
 }
-/* 這一場的排行榜：同一個暱稱只留最高分（同分取較早），再依分數排序 */
-function topOf(rows,n){
-  const best=new Map();
-  rows.forEach(r=>{const b=best.get(r.name);if(!b||r.score>b.score||(r.score===b.score&&r.id<b.id))best.set(r.name,r)});
-  return Array.from(best.values()).sort((a,b)=>b.score-a.score||a.id-b.id).slice(0,n);
+/* 排名用的「人」：同一個暱稱、或同一支手機（claim）送出的成績都算同一個人，只留最高分（同分取較早）。
+   所以同一支手機換暱稱洗排名，只會留下其中最好的一筆。 */
+function people(rows){
+  const par=new Map(),add=k=>{if(!par.has(k))par.set(k,k)};
+  const root=k=>{while(par.get(k)!==k){par.set(k,par.get(par.get(k)));k=par.get(k)}return k};
+  rows.forEach(r=>{const a="n:"+r.name;add(a);if(r.claim){const b="c:"+r.claim;add(b);par.set(root(a),root(b))}});
+  const g=new Map();
+  rows.forEach(r=>{
+    const k=root("n:"+r.name);let p=g.get(k);if(!p)g.set(k,p={rows:[],best:null});
+    p.rows.push(r);if(!p.best||r.score>p.best.score||(r.score===p.best.score&&r.id<p.best.id))p.best=r;
+  });
+  return Array.from(g.values());
 }
+/* 被放逐的人：只要他的任一筆成績符合放逐名單（同一支手機；沒有憑證的舊成績看暱稱），整個人都不列入排名 */
+function isOut(p){
+  if(!bans.length)return false;
+  const c=new Set(),n=new Set();bans.forEach(b=>b.claim?c.add(b.claim):n.add(b.name));
+  return p.rows.some(r=>r.claim?c.has(r.claim):n.has(r.name));
+}
+function ranking(rows){
+  return people(rows).filter(p=>!isOut(p))
+    .map(p=>Object.assign({},p.best,{others:[...new Set(p.rows.map(r=>r.name))].filter(x=>x!==p.best.name),rows:p.rows}))
+    .sort((a,b)=>b.score-a.score||a.id-b.id);
+}
+const topOf=(rows,n)=>ranking(rows).slice(0,n);
 
 /* ---- 統計畫面 ---- */
 const last={};
@@ -382,6 +437,7 @@ function render(){
   $("winCard").hidden=!ws.length;$("wins").textContent="";
   ws.forEach(w=>{const d=el("div","win");d.append(el("b","",String(w.rank)),el("span","n",w.name),el("span","s",fmt(w.score)));$("wins").appendChild(d)});
   drawCompare();
+  drawMod();
 }
 /* 各場次比較表：一列一場，平均答對率另外畫一條橫條方便一眼比較 */
 function drawCompare(){
@@ -413,7 +469,7 @@ function load(){
   if(loading)return loading;
   return loading=(async()=>{
     try{
-      await Promise.all([fetchScores(),fetchBatches()]);
+      await Promise.all([fetchScores(),fetchBatches(),fetchBans()]);
       render();
       $("live").classList.remove("off");
       $("liveTxt").textContent="即時更新 · "+new Date().toLocaleTimeString("zh-TW",{hour12:false});
@@ -427,7 +483,7 @@ load();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 
 /* ---- 對話框與頒獎密碼 ----
-   寫入資料庫（揭曉、封存、改名、刪除場次）都需要頒獎密碼：資料庫裡還沒有密碼時，第一次輸入的就成為正式密碼。
+   寫入資料庫（揭曉、封存、改名、刪除場次、放逐）都需要頒獎密碼：資料庫裡還沒有密碼時，第一次輸入的就成為正式密碼。
    密碼記在這台裝置的 localStorage「triageHostPass」。 */
 let pass="";
 try{pass=localStorage.getItem("triageHostPass")||""}catch(_){}
@@ -486,7 +542,7 @@ $("archNow").onclick=()=>manage({title:"封存目前場次",msg:"不頒獎，直
    最後一位揭曉後自動把這一場封存（triage_batch_do close）。「已領取」只記在這台裝置的 localStorage（triageClaimed）。
    資料庫沒有這些功能（尚未重跑 supabase-setup.sql）時 syncOn=false：頒獎台照常運作，但不同步手機、也不封存。 */
 const MEDAL={1:"🥇",2:"🥈",3:"🥉"};  /* 第 4 名以後都是 🎖️ */
-let winners=null,shown=0,claimed={},syncOn=true,queue=Promise.resolve(),batchName="",archived=null,busy=false;
+let winners=null,pool=[],shown=0,claimed={},syncOn=true,queue=Promise.resolve(),batchName="",archived=null,busy=false;
 try{claimed=JSON.parse(localStorage.getItem("triageClaimed")||"{}")||{}}catch(_){}
 const keyOf=w=>w.name+"|"+w.score;
 const pack=ws=>ws.map((w,i)=>({rank:i+1,name:w.name,score:w.score,correct:w.correct,claim:w.claim||null}));
@@ -512,6 +568,12 @@ function drawStage(){
     b.onclick=()=>{if(claimed[keyOf(w)])delete claimed[keyOf(w)];else claimed[keyOf(w)]=Date.now();saveClaimed();set()};
     if(!on){b.style.visibility="hidden";b.disabled=true}
     set();s.appendChild(b);
+    /* 放逐：只有已揭曉的名次可以按（沒揭曉的也保留位置） */
+    if(hasBan){
+      const x=el("button","ban","放逐");x.title="把用好幾個暱稱洗排名的人移出排名";x.onclick=()=>cerBan(w);
+      if(!on){x.style.visibility="hidden";x.disabled=true}
+      s.appendChild(x);
+    }
     st.appendChild(s);
   }
   const left=winners.length-shown,next=$("cerNext");
@@ -555,7 +617,8 @@ async function cerLoad(redo){
     setArch();
     await load();
     if(syncOn){try{await rpc("triage_award_state")}catch(e){if(e.status===404){syncOn=false;setSync("off")}else throw e}}
-    const top=topOf(rowsFor("cur"),WINNERS);
+    pool=rowsFor("cur");
+    const top=topOf(pool,WINNERS);
     if(syncOn&&top.length){
       const r=await secured({title:"開始頒獎",ok:"開始",
         msg:hasBatch?"全部揭曉後，這一場的成績會自動封存，下一場從零開始。":"",
@@ -595,6 +658,97 @@ $("cerClose").onclick=()=>$("cer").classList.remove("show");
 $("cerReset").onclick=()=>cerLoad(true);
 $("cerNext").onclick=reveal;
 $("archUndo").onclick=async()=>{try{await undoArchive()}catch(_){$("archTxt").textContent="取消封存沒有成功，請再試一次。";$("arch").hidden=false}};
+
+/* ---- 放逐 ----
+   用好幾個暱稱（或換手機、換瀏覽器）洗排名的人，可以在頒獎台上已揭曉的名次、或統計頁「檢查排名・放逐」放逐。
+   放逐只是不列入排名，成績不刪，解除就恢復。有手機憑證就整支手機放逐，沒有憑證的舊成績只放逐那個暱稱。 */
+function banItems(w){
+  const label=[w.name].concat(w.others||[]).join("、").slice(0,60),items=[],seen=new Set();
+  w.rows.forEach(r=>{
+    const k=r.claim?"c:"+r.claim:"n:"+r.name;if(seen.has(k))return;seen.add(k);
+    items.push(r.claim?{name:label,claim:r.claim}:{name:r.name,claim:null});
+  });
+  return items.slice(0,20);
+}
+async function banPerson(w){
+  const phone=w.rows.some(r=>r.claim),also=w.others&&w.others.length?"（同一個人也用過："+w.others.join("、")+"）":"";
+  const r=await secured({title:"放逐「"+w.name+"」？",confirm:true,ok:"放逐",
+    msg:(phone?"這支手機送出的所有成績":"這個暱稱的成績")+also+"都不再列入排名，後面的人會往前補上。成績不會刪掉，之後可以在統計頁的「檢查排名・放逐」解除。"},
+    ()=>rpc("triage_ban_do",{p_pass:pass,p_action:"ban",p_items:banItems(w)}));
+  return !!r;
+}
+/* 頒獎台上有人被放逐：用按「開始頒獎」當時的成績（pool）重排前幾名，後面的人往前補，空出來的位置由下一位遞補。
+   原本已揭曉的人和新遞補的人都維持揭曉（從最後一名往前數），所以不用重新揭曉一次。 */
+function refill(){
+  if(!winners||!winners.length)return;
+  const len=winners.length,was=new Set(winners.slice(len-shown).map(keyOf)),old=new Set(winners.map(keyOf));
+  const next=topOf(pool,WINNERS);let k=0;
+  if(shown>0)for(let i=next.length-1;i>=0;i--){const x=keyOf(next[i]);if(was.has(x)||!old.has(x))k++;else break}
+  winners=next;shown=k;drawStage();push();
+  if(archived)batchDo("winners",archived.id,null,pack(winners)).then(()=>load()).catch(()=>{});
+  else if(winners.length&&shown===winners.length)archive();
+}
+function cerNote(t){$("cerMsg").textContent=t;if(t)setTimeout(()=>{if($("cerMsg").textContent===t)$("cerMsg").textContent=""},6000)}
+async function cerBan(w){
+  if(busy)return;busy=true;
+  try{if(await banPerson(w)){await fetchBans();refill();render();cerNote("已放逐「"+w.name+"」，後面的人往前補上。")}}
+  catch(_){cerNote("放逐沒有成功，請檢查網路後再試一次。")}
+  busy=false;
+}
+
+/* 統計頁的「檢查排名・放逐」：只在打開時畫，避免投影時不小心露出名次 */
+const hm=t=>new Date(t).toLocaleTimeString("zh-TW",{hour12:false,hour:"2-digit",minute:"2-digit"});
+let modMsg="",modSig="",modBusy=false;
+function drawMod(){
+  const box=$("modBody");
+  if(!$("modCard").open){box.textContent="";modSig="";return}
+  const list=ranking(rowsFor("cur")).slice(0,20);
+  const sig=[hasBan,modMsg,bans.map(b=>b.id).join(","),list.map(w=>w.id+":"+w.others.join("、")).join("|")].join("#");
+  if(sig===modSig)return;modSig=sig;box.textContent="";
+  if(modMsg)box.appendChild(el("p","cer-msg",modMsg));
+  if(!hasBan)box.appendChild(el("p","","要先到 Supabase 的 SQL Editor 重新執行一次 supabase-setup.sql，才能使用放逐功能。"));
+  box.appendChild(el("p","","目前場次的前 "+list.length+" 名。同一支手機換暱稱送出的成績會自動合併成同一個人、只算最高分；黃色小字是這個人用過的其他暱稱。"));
+  const ul=el("div","mrs");
+  if(!list.length)ul.appendChild(el("p","","這一場還沒有成績。"));
+  list.forEach((w,i)=>{
+    const r=el("div","mr"),n=el("div","n",w.name);
+    if(w.others.length)n.appendChild(el("small","","也用過："+w.others.join("、")));
+    r.append(el("b","",String(i+1)),n,el("span","s",fmt(w.score)),el("span","t",hm(w.t)));
+    if(hasBan){const x=el("button","mini","放逐");x.onclick=()=>modBan(w);r.appendChild(x)}
+    ul.appendChild(r);
+  });
+  box.appendChild(ul);
+  if(!hasBan)return;
+  box.appendChild(el("h3","","已放逐（"+bans.length+"）"));
+  if(!bans.length){box.appendChild(el("p","","目前沒有人被放逐。"));return}
+  const bl=el("div","mrs");
+  bans.slice().reverse().forEach(b=>{
+    const r=el("div","mr out"),n=el("div","n",b.name);
+    n.appendChild(el("small","",b.claim?"整支手機":"只有這個暱稱"));
+    const x=el("button","mini","解除");x.onclick=()=>modUnban(b);
+    r.append(el("b","","✕"),n,el("span","t",dateOf(Date.parse(b.created_at))+" "+hm(Date.parse(b.created_at))),x);
+    bl.appendChild(r);
+  });
+  box.appendChild(bl);
+}
+function setModMsg(t){modMsg=t;drawMod();if(t)setTimeout(()=>{if(modMsg===t){modMsg="";drawMod()}},6000)}
+async function modBan(w){
+  if(modBusy)return;modBusy=true;
+  try{if(await banPerson(w)){await fetchBans();refill();render();setModMsg("已放逐「"+w.name+"」。")}}
+  catch(_){setModMsg("放逐沒有成功，請檢查網路後再試一次。")}
+  modBusy=false;
+}
+async function modUnban(b){
+  if(modBusy)return;modBusy=true;
+  try{
+    const r=await secured({title:"解除放逐「"+b.name+"」？",confirm:true,ok:"解除",
+      msg:"他的成績會重新列入排名。頒獎台上已經固定的名單不會自動改變。"},
+      ()=>rpc("triage_ban_do",{p_pass:pass,p_action:"unban",p_id:b.id}));
+    if(r){await fetchBans();render();setModMsg("已解除「"+b.name+"」的放逐。")}
+  }catch(_){setModMsg("解除沒有成功，請檢查網路後再試一次。")}
+  modBusy=false;
+}
+$("modCard").addEventListener("toggle",drawMod);
 /* 簡報筆／鍵盤：→ 或 PageDown 揭曉下一位，Esc 回到統計（空白鍵、Enter 由按鈕本身處理） */
 document.addEventListener("keydown",e=>{
   if($("dlg").classList.contains("show")){if(e.key==="Escape"&&dlgDone)dlgDone(null);return}
