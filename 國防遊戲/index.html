@@ -478,7 +478,7 @@ body.tut .tut-swipe:not([hidden]){display:block;position:absolute;left:0;right:0
     <h1>檢傷分類<br><b>滑動救援</b></h1>
     <p class="tagline">20 秒，替每一位傷患決定顏色。</p>
   </header>
-  <p class="lead">發生大量傷患事件，你是第一位到場的救護員。每局從 49 位傷患中抽出 10 位：親手檢查他的狀況，聽他怎麼回應，再把他滑向正確顏色的檢傷卡。</p>
+  <p class="lead">發生大量傷患事件，你是第一位到場的救護員。每局從 50 位傷患中抽出 10 位：親手檢查他的狀況，聽他怎麼回應，再把他滑向正確顏色的檢傷卡。</p>
 
   <div class="panel" id="lbHome" hidden>
     <h2>🎖️ 完美救護員</h2>
@@ -700,7 +700,7 @@ const CASES=[
   {who:"路旁發現的傷者",walk:false,breath:0,airway:0,pale:true,
    look:{shirt:"#6e6e6e",pants:"#2a2a2a",marks:[["blood","head"]],eyes:"closed"},
    why:"打開呼吸道後仍然沒有呼吸，在大量傷患時分為黑色。資源有限時，要優先救有機會存活的人。"}
-  /* ===== 以下為擴充題庫（共 49 題，每局抽 10 題） ===== */
+  /* ===== 以下為擴充題庫（共 50 題，每局抽 10 題） ===== */
   /* 綠色 */
   ,{who:"手掌燙傷的廚師",walk:true,walkLine:"手被熱油燙到了…我自己走過去。",
    look:{shirt:"#f4f4f0",pants:"#2b2b2b",marks:[["swell","handT"]]},
@@ -748,6 +748,9 @@ const CASES=[
   ,{who:"被碎玻璃割傷的店員",walk:false,walkLine:"到處都在流血…腳底有玻璃，沒辦法走。",breath:20,refill:1.5,
    look:{shirt:"#4f8f6b",pants:"#2b2f3a",marks:[["blood","legB"],["blood","torso"],["scrape","handT"]]},
    why:"傷口很多、看起來很可怕，但呼吸、循環、意識都正常，依標準是黃色。"}
+  ,{who:"被書櫃壓到腳的阿姨",walk:false,walkLine:"腳被書櫃壓到…腫起來了，站不起來…",breath:22,refill:2,
+   look:{shirt:"#9a7bb0",pants:"#3e3a36",marks:[["swell","legB"],["dust","legT"]]},
+   why:"回填剛好 2 秒，標準是「超過 2 秒」才算紅色，所以循環正常。呼吸 22 次、能聽從指令，分為黃色。"}
   /* 紅色：呼吸超過 30 次 */
   ,{who:"胸口撞到方向盤的駕駛",walk:false,walkLine:"（大口喘）胸口…吸不到氣…站不起來…",breath:40,
    look:{shirt:"#6f7f99",pants:"#3a3a40",marks:[["bruise","torso"]]},
