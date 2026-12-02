@@ -682,7 +682,7 @@ const CASES=[
    mindLine:"嗯…什麼…（眼神渙散，沒有握你的手）",
    look:{shirt:"#7a4a3a",pants:"#333",marks:[["bruise","head"]],eyes:"half"},
    why:"呼吸和循環都還可以，但無法聽從簡單指令，可能有腦部傷害，分為紅色。"},
-  {who:"大腿大量出血的傷者",walk:false,walkLine:"腿…血一直流…救我…",breath:28,pulse:false,refill:3,pale:true,
+  {who:"大腿大量出血的傷者",walk:false,walkLine:"腿…血一直流…站不起來…救我…",breath:28,pulse:false,refill:3,pale:true,
    look:{shirt:"#e0e0e0",pants:"#3f4f6f",marks:[["pool","thighB"]]},
    why:"循環不足（回填超過 2 秒）就是紅色。這類大出血傷患在檢傷時可以先快速上止血帶，再繼續評估下一位。"},
   {who:"倒臥不動的傷者",walk:false,breath:0,airway:14,
@@ -752,33 +752,33 @@ const CASES=[
    look:{shirt:"#4f8f6b",pants:"#2b2f3a",marks:[["blood","legB"],["blood","torso"],["scrape","handT"]]},
    why:"傷口很多、看起來很可怕，但呼吸、循環、意識都正常，依標準是黃色。"}
   /* 紅色：呼吸超過 30 次 */
-  ,{who:"胸口撞到方向盤的駕駛",walk:false,walkLine:"（大口喘）胸口…吸不到氣…",breath:40,
+  ,{who:"胸口撞到方向盤的駕駛",walk:false,walkLine:"（大口喘）胸口…吸不到氣…站不起來…",breath:40,
    look:{shirt:"#6f7f99",pants:"#3a3a40",marks:[["bruise","torso"]]},
    why:"呼吸每分鐘 40 次，超過 30 次就是紅色，不需要再往下檢查。"}
   ,{who:"吸入濃煙的住戶",walk:false,walkLine:"（邊咳邊喘）喉嚨…好燒…腳軟了，站不起來…",breath:34,
    look:{shirt:"#bfa07a",pants:"#4a4a4a",marks:[["dust","torso"]]},
    why:"呼吸 34 次已超過 30 次，代表呼吸窘迫，分為紅色。喉嚨灼熱可能是呼吸道灼傷，情況可能很快惡化。"}
-  ,{who:"看不出外傷的老太太",walk:false,walkLine:"我…沒事…只是…好喘…",breath:38,
+  ,{who:"看不出外傷的老太太",walk:false,walkLine:"（躺在地上起不來）我…沒事…只是…好喘…",breath:38,
    look:{shirt:"#a7a0c0",pants:"#57505c",marks:[]},
    why:"外表沒有傷口不代表沒事。呼吸 38 次超過 30 次，分為紅色。"}
-  ,{who:"肋骨劇痛的搬運工",walk:false,walkLine:"一吸氣就痛…（呼吸又淺又快）",breath:44,
-   look:{shirt:"#c0562f",pants:"#444a52",marks:[["bruise","belly"]]},
+  ,{who:"肋骨劇痛的搬運工",walk:false,walkLine:"（躺著不敢動）一吸氣就痛…（呼吸又淺又快）",breath:44,
+   look:{shirt:"#c0562f",pants:"#444a52",marks:[["bruise","torso"]]},
    why:"呼吸又淺又快，每分鐘 44 次，遠超過 30 次，分為紅色。"}
   /* 紅色：循環不足 */
-  ,{who:"腹部被刺傷的男子",walk:false,walkLine:"肚子…好冷…",breath:26,pulse:false,refill:4,pale:true,
+  ,{who:"腹部被刺傷的男子",walk:false,walkLine:"（蜷在地上）肚子…好冷…起不來…",breath:26,pulse:false,refill:4,pale:true,
    look:{shirt:"#d9d4c7",pants:"#38404c",marks:[["blood","belly"]]},
    why:"呼吸沒超過 30 次，但摸不到手腕脈搏、回填 4 秒，循環不足，分為紅色。"}
-  ,{who:"安靜不說話的老人",walk:false,walkLine:"（很小聲）我…好累…想睡…",breath:22,pulse:false,refill:3.5,pale:true,
+  ,{who:"安靜不說話的老人",walk:false,walkLine:"（躺著沒有起身，很小聲）我…好累…想睡…",breath:22,pulse:false,refill:3.5,pale:true,
    look:{shirt:"#8f9488",pants:"#514a40",marks:[]},
    why:"安靜的傷患往往比大叫的更危險。他摸不到脈搏、回填超過 2 秒，可能已經休克，分為紅色。"}
-  ,{who:"手臂大量出血的工人",walk:false,walkLine:"手…血止不住…頭好昏…",breath:28,pulse:false,refill:3,pale:true,
+  ,{who:"手臂大量出血的工人",walk:false,walkLine:"手…血止不住…頭好昏…站不起來…",breath:28,pulse:false,refill:3,pale:true,
    look:{shirt:"#e08a2e",pants:"#3d4654",marks:[["pool","handT"]]},
    why:"回填超過 2 秒、摸不到脈搏就是紅色。可以先快速幫他上止血帶，再去評估下一位。"}
   ,{who:"被車撞倒的行人",walk:false,walkLine:"下半身…動不了…好渴…",breath:24,pulse:false,refill:3,pale:true,
    look:{shirt:"#5f86b3",pants:"#33363d",marks:[["bruise","thighB"],["deform","legT"]]},
    why:"看不到大量出血，但臉色蒼白、摸不到脈搏、回填 3 秒，可能有骨盆內出血，分為紅色。"}
   /* 紅色：無法聽從指令 */
-  ,{who:"胡言亂語的男子",walk:false,walkLine:"（雙手亂揮）走開…我要回家…",breath:20,obey:false,
+  ,{who:"胡言亂語的男子",walk:false,walkLine:"（躺在地上雙手亂揮，沒有走過來）走開…我要回家…",breath:20,obey:false,
    mindLine:"你是誰…不要碰我…（沒有照你說的握手）",
    look:{shirt:"#4c5d3f",pants:"#2e2e2e",marks:[["blood","head"]]},
    why:"會說話不等於意識正常。他無法聽從簡單指令，可能有腦部傷害，分為紅色。"}
@@ -786,7 +786,7 @@ const CASES=[
    mindLine:"（沒有任何反應，手是軟的）",
    look:{shirt:"#b3a58c",pants:"#55504a",marks:[["dust","torso"],["dust","legT"]],eyes:"closed"},
    why:"有呼吸、循環也正常，但完全無法聽從指令，分為紅色。"}
-  ,{who:"一直重複同一句話的老先生",walk:false,walkLine:"現在幾點…現在幾點…",breath:18,obey:false,
+  ,{who:"一直重複同一句話的老先生",walk:false,walkLine:"（躺在地上，沒有走過來）現在幾點…現在幾點…",breath:18,obey:false,
    mindLine:"現在幾點…（看著你，但沒有握手）",
    look:{shirt:"#9a8f7a",pants:"#48423a",marks:[["bruise","head"]]},
    why:"眼睛睜著、會說話，卻無法照指令做動作，仍然算「無法聽從簡單指令」，分為紅色。"}
@@ -820,6 +820,8 @@ const CASES=[
 ].map((c,i)=>Object.assign({breath:16,pulse:true,refill:1,obey:true,airway:0},c,{
   /* 沒有呼吸的傷患在呼吸那一步就分類（紅或黑），意識不需評估，不要預設成「能聽從指令」 */
   obey:c.breath===0?null:(c.obey===undefined?true:c.obey),
+  /* 打開呼吸道仍無呼吸（黑色）：摸不到脈搏、回填不會恢復 */
+  ...(c.breath===0&&!c.airway?{pulse:false,refill:null}:{}),
   look:Object.assign({skin:i%4},c.look)
 }));
 
@@ -1336,7 +1338,7 @@ const TUT=[
   {tip:"能走",steps:["walk"],
    c:{who:"練習 1",walk:true,walkLine:"我可以走。",look:{skin:0,shirt:"#4a6fa5",pants:"#2f3a4a",marks:[["scrape","legB"]]}}},
   {tip:"呼吸超過 30 次",steps:["walk","breath"],
-   c:{who:"練習 2",walk:false,walkLine:"（喘得說不出話）",breath:36,look:{skin:1,shirt:"#b0567a",pants:"#3b3b3b",marks:[["blood","torso"]]}}},
+   c:{who:"練習 2",walk:false,walkLine:"（躺在地上，喘得說不出話）",breath:36,look:{skin:1,shirt:"#b0567a",pants:"#3b3b3b",marks:[["blood","torso"]]}}},
   {tip:"開呼吸道仍沒呼吸",steps:["walk","breath","airway"],
    c:{who:"練習 3",walk:false,walkLine:"（沒有任何反應）",breath:0,airway:0,pale:true,look:{skin:2,shirt:"#8a8a80",pants:"#5a5040",marks:[],eyes:"closed"}}},
   {tip:"檢查都正常",steps:["walk","breath","pulse","mind"],
