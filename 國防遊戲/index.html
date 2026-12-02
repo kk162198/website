@@ -478,7 +478,7 @@ body.tut .tut-swipe:not([hidden]){display:block;position:absolute;left:0;right:0
     <h1>檢傷分類<br><b>滑動救援</b></h1>
     <p class="tagline">20 秒，替每一位傷患決定顏色。</p>
   </header>
-  <p class="lead">發生大量傷患事件，你是第一位到場的救護員。每局從 50 位傷患中抽出 10 位：親手檢查他的狀況，聽他怎麼回應，再把他滑向正確顏色的檢傷卡。</p>
+  <p class="lead">發生大量傷患事件，你是第一位到場的救護員。每局從 49 位傷患中抽出 10 位：親手檢查他的狀況，聽他怎麼回應，再把他滑向正確顏色的檢傷卡。</p>
 
   <div class="panel" id="lbHome" hidden>
     <h2>🎖️ 完美救護員</h2>
@@ -700,7 +700,7 @@ const CASES=[
   {who:"路旁發現的傷者",walk:false,breath:0,airway:0,pale:true,
    look:{shirt:"#6e6e6e",pants:"#2a2a2a",marks:[["blood","head"]],eyes:"closed"},
    why:"打開呼吸道後仍然沒有呼吸，在大量傷患時分為黑色。資源有限時，要優先救有機會存活的人。"}
-  /* ===== 以下為擴充題庫（共 50 題，每局抽 10 題） ===== */
+  /* ===== 以下為擴充題庫（共 49 題，每局抽 10 題） ===== */
   /* 綠色 */
   ,{who:"手掌燙傷的廚師",walk:true,walkLine:"手被熱油燙到了…我自己走過去。",
    look:{shirt:"#f4f4f0",pants:"#2b2b2b",marks:[["swell","handT"]]},
@@ -742,9 +742,6 @@ const CASES=[
   ,{who:"大腿變形的機車騎士",walk:false,walkLine:"大腿…整個歪掉了…動不了…",breath:26,refill:1.8,
    look:{shirt:"#30343c",pants:"#4a5a78",marks:[["deform","thighB"],["scrape","legB"]]},
    why:"目前三項指標都沒有超標，分為黃色。大腿骨折可能內出血，要記得回頭重新評估循環。"}
-  ,{who:"臉部燒傷的男子",walk:false,walkLine:"臉好燙…眼睛睜不開…看不到路…",breath:24,refill:1.5,
-   look:{shirt:"#7b6a55",pants:"#3a3a3a",marks:[["burn","head"]],eyes:"closed"},
-   why:"看不到路所以無法自己走。三項指標正常，分為黃色；臉部燒傷可能讓呼吸道腫起來，要優先重新評估。"}
   ,{who:"嚇到腿軟的學生",walk:false,walkLine:"（全身發抖）我…我腿軟…站不起來…",breath:28,refill:1,
    look:{shirt:"#f0f0f0",pants:"#5a2d2d",marks:[]},
    why:"沒有明顯外傷，但走不了就不能算綠色。照流程檢查後三項正常，分為黃色。"}
