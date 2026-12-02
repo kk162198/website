@@ -83,23 +83,26 @@ h1{margin:0;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;line-height:1.15;le
 .cer-top h2{margin:0;font-size:clamp(1.4rem,3.4vw,2.2rem);font-weight:900;letter-spacing:.06em}
 .cer-top div{display:flex;gap:8px}
 .mini{background:transparent;border:2px solid rgba(255,255,255,.3);color:var(--ink);border-radius:10px;font-size:.9rem;font-weight:700;padding:0 14px;min-height:42px}
-.stage{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,1.6vw,20px);padding:24px 0 12px;max-width:1240px;width:100%;margin:0 auto}
-.slot{flex:1;min-width:0;max-width:240px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.stage{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,1.6vw,20px);padding:24px 0 12px;max-width:1680px;width:100%;margin:0 auto}
+.slot{flex:1;min-width:0;max-width:200px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .slot .who{width:100%;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:12px}
-.slot .medal{font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.1}
-.slot .name{font-weight:900;font-size:clamp(1.1rem,2.5vw,2rem);line-height:1.25;overflow-wrap:anywhere;margin:4px 0 2px}
-.slot .pts{font-family:var(--num);font-weight:800;font-size:clamp(1.5rem,3.2vw,2.6rem);line-height:1;color:var(--yellow);font-variant-numeric:tabular-nums}
+.slot .medal{font-size:clamp(1.6rem,3vw,2.6rem);line-height:1.1}
+.slot .name{font-weight:900;font-size:clamp(.95rem,1.6vw,1.5rem);line-height:1.25;overflow-wrap:anywhere;margin:4px 0 2px}
+.slot .pts{font-family:var(--num);font-weight:800;font-size:clamp(1.2rem,2.1vw,2rem);line-height:1;color:var(--yellow);font-variant-numeric:tabular-nums}
 .slot .ok{font-size:.85rem;color:var(--muted);margin-top:4px}
-.slot .q{font-family:var(--num);font-weight:800;font-size:clamp(3rem,6vw,5rem);color:rgba(255,255,255,.18);line-height:1}
+.slot .q{font-family:var(--num);font-weight:800;font-size:clamp(2.2rem,4vw,3.6rem);color:rgba(255,255,255,.18);line-height:1}
 .slot .pod{width:100%;background:var(--field);border-radius:10px 10px 0 0;border-top:5px solid var(--tag-edge);display:flex;align-items:flex-start;justify-content:center;
-  font-family:var(--num);font-weight:800;font-size:clamp(2.2rem,5vw,4rem);padding-top:8px;color:var(--tag)}
-.slot[data-r="1"] .pod{height:230px;border-top-color:var(--yellow);color:var(--yellow)}
-.slot[data-r="2"] .pod{height:180px}.slot[data-r="3"] .pod{height:140px}
-.slot[data-r="4"] .pod{height:100px}.slot[data-r="5"] .pod{height:80px}
+  font-family:var(--num);font-weight:800;font-size:clamp(1.6rem,3vw,3rem);padding-top:8px;color:var(--tag)}
+.slot[data-r="1"] .pod{height:240px;border-top-color:var(--yellow);color:var(--yellow)}
+.slot[data-r="2"] .pod{height:205px}.slot[data-r="3"] .pod{height:175px}
+.slot[data-r="4"] .pod{height:148px}.slot[data-r="5"] .pod{height:126px}.slot[data-r="6"] .pod{height:108px}
+.slot[data-r="7"] .pod{height:93px}.slot[data-r="8"] .pod{height:80px}.slot[data-r="9"] .pod{height:72px}.slot[data-r="10"] .pod{height:66px}
+/* 前三名字大一點 */
+.slot[data-r="2"] .name,.slot[data-r="3"] .name{font-size:clamp(1.05rem,1.9vw,1.8rem)}
 .slot.on .who>*{animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
-.slot.on[data-r="1"] .name{font-size:clamp(1.3rem,3vw,2.5rem)}
+.slot.on[data-r="1"] .name{font-size:clamp(1.2rem,2.3vw,2.2rem)}
 @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.7)}}
-.got{margin-top:10px;width:100%;background:transparent;border:2px solid var(--tag);color:var(--ink);border-radius:10px;font-size:.95rem;font-weight:700;min-height:44px;padding:0 6px}
+.got{margin-top:10px;width:100%;background:transparent;border:2px solid var(--tag);color:var(--ink);border-radius:10px;font-size:.85rem;font-weight:700;min-height:44px;padding:0 6px}
 .got[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
 .sync{display:inline-block;vertical-align:middle;margin-left:10px;font-size:.8rem;font-weight:700;letter-spacing:0;border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.12);color:var(--muted)}
 .sync:empty{display:none}.sync.ok{background:var(--green);color:#fff}.sync.err{background:var(--red);color:#fff}
@@ -255,7 +258,7 @@ h1{margin:0;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;line-height:1.15;le
 /* 與遊戲 index.html 相同的 Supabase 設定（公開的 publishable key） */
 const SUPABASE_URL="https://hhsfehaozltfewmfjdho.supabase.co";
 const SUPABASE_KEY="sb_publishable_Vaw-s5RPSU2rc5179kkJuw_p3T8nQ8W";
-const REFRESH=10000, PAGE=1000, WINNERS=5, FULL=10000, QN=10;
+const REFRESH=10000, PAGE=1000, WINNERS=10, FULL=10000, QN=10;
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString("en-US");
 const HEAD={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY};
@@ -478,11 +481,11 @@ $("archNow").onclick=()=>manage({title:"封存目前場次",msg:"不頒獎，直
   n=>batchDo("close",null,n),n=>"已封存為「"+n+"」。");
 
 /* ---- 頒獎典禮 ----
-   按「開始頒獎」時固定目前場次的前 5 名（之後有人刷新高分也不會變），從第 5 名倒數揭曉到第 1 名。
+   按「開始頒獎」時固定目前場次的前 10 名（之後有人刷新高分也不會變），從第 10 名倒數揭曉到第 1 名。
    每揭曉一位就把「名單＋已揭曉幾位」寫進資料庫（triage_award_set），手機領獎頁 award.html 只讀得到已揭曉的名次。
    最後一位揭曉後自動把這一場封存（triage_batch_do close）。「已領取」只記在這台裝置的 localStorage（triageClaimed）。
    資料庫沒有這些功能（尚未重跑 supabase-setup.sql）時 syncOn=false：頒獎台照常運作，但不同步手機、也不封存。 */
-const MEDAL={1:"🥇",2:"🥈",3:"🥉",4:"🎖️",5:"🎖️"};
+const MEDAL={1:"🥇",2:"🥈",3:"🥉"};  /* 第 4 名以後都是 🎖️ */
 let winners=null,shown=0,claimed={},syncOn=true,queue=Promise.resolve(),batchName="",archived=null,busy=false;
 try{claimed=JSON.parse(localStorage.getItem("triageClaimed")||"{}")||{}}catch(_){}
 const keyOf=w=>w.name+"|"+w.score;
@@ -494,13 +497,13 @@ function drawStage(){
   if(!winners)return stageMsg("讀取得獎名單中…");
   if(!winners.length)return stageMsg("這一場還沒有人送出成績，沒辦法頒獎。");
   st.textContent="";
-  /* 畫面由左到右：第 5 名 … 第 1 名，揭曉順序也是這樣 */
+  /* 畫面由左到右：第 10 名 … 第 1 名，揭曉順序也是這樣 */
   for(let rank=winners.length;rank>=1;rank--){
     const w=winners[rank-1],on=winners.length-rank<shown;
     const s=el("div","slot"+(on?" on":""));s.dataset.r=rank;
     const who=el("div","who");
     if(on){
-      who.append(el("div","medal",MEDAL[rank]),el("div","name",w.name),el("div","pts",fmt(w.score)),el("div","ok","答對 "+w.correct+" 位"));
+      who.append(el("div","medal",MEDAL[rank]||"🎖️"),el("div","name",w.name),el("div","pts",fmt(w.score)),el("div","ok","答對 "+w.correct+" 位"));
     }else who.appendChild(el("div","q","?"));
     s.append(who,el("div","pod",String(rank)));
     /* 還沒揭曉的名次也保留按鈕的位置（隱藏），頒獎台才不會在揭曉時跳動 */

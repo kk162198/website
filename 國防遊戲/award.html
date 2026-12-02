@@ -75,7 +75,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* 與遊戲 index.html 相同的 Supabase 設定（公開的 publishable key） */
 const SUPABASE_URL="https://hhsfehaozltfewmfjdho.supabase.co";
 const SUPABASE_KEY="sb_publishable_Vaw-s5RPSU2rc5179kkJuw_p3T8nQ8W";
-const WINNERS=5, MEDAL={1:"🥇",2:"🥈",3:"🥉",4:"🎖️",5:"🎖️"};
+const WINNERS=10, MEDAL={1:"🥇",2:"🥈",3:"🥉"};  /* 第 4 名以後 cert() 用 🎖️ */
 const $=id=>document.getElementById(id);
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function api(path){

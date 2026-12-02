@@ -1202,7 +1202,7 @@ function lbFetch(path,opt){
 }
 function lbNote(el,txt){el.textContent="";const d=document.createElement("div");d.className="empty";d.textContent=txt;el.appendChild(d)}
 /* 完美救護員：這一場最先「10 位全部答對」的 LB_TOP 位（同一個暱稱只算最早的那一次），依達成時間排序。
-   刻意不顯示分數排名——前 5 名留到報告時在 stats.html 頒獎揭曉。 */
+   刻意不顯示分數排名——前 10 名留到報告時在 stats.html 頒獎揭曉。 */
 async function lbLoad(el){
   lbNote(el,"讀取中…");
   try{
